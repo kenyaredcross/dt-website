@@ -1,7 +1,11 @@
+import FooterGlitch from "./FooterGlitch";
+
 export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
+    <>
+    <FooterGlitch />
     <footer className="dt-footer">
       <div className="dt-footer-inner">
         {/* Brand + tagline */}
@@ -45,5 +49,6 @@ export default function Footer() {
         <span className="ft-bottom-right">Built in Nairobi.</span>
       </div>
     </footer>
+    </>
   );
 }
