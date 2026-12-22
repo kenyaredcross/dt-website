@@ -113,7 +113,7 @@ export default function FooterGlitch() {
           const s = seeds[i];
           const y = r * ch + ch / 2;
           const near = pointer.strength > 0.05 ? Math.hypot(c - pc, (r - pr) * 2.2) : 99;
-          const hot = near < 6;                    // letters near the pointer churn and may flash red
+          const hot = near < 7;                    // letters near the pointer churn and may flash red
           const g = hot && !reduce && Math.random() < 0.5 ? glyph(Math.random()) : glyph(s);
 
           if (r > edge || (r === edge && s < frac)) {
@@ -125,14 +125,20 @@ export default function FooterGlitch() {
             if (fade <= 0.02) continue;
             ctx!.globalAlpha = fade;
             const depth = r - b;
-            if (depth < 1.4 && s > 0.35) {
+            if (hot && s > 0.94 && near < 4) {
+              // a few solid red cells right around the pointer
+              ctx!.fillStyle = RED;
+              ctx!.fillRect(c * cw, r * ch, cw + 0.5, ch + 0.5);
+              ctx!.fillStyle = "#fff";
+              ctx!.fillText(g, x, y);
+            } else if (depth < 1.4 && s > 0.35) {
               // bright letters along the top of the black
-              ctx!.fillStyle = hot && s > 0.8 ? RED : "#fff";
+              ctx!.fillStyle = hot && s > 0.65 ? RED : "#fff";
               ctx!.fillText(g, x, y);
             } else {
               const k = (c + r * 7 + shift) % PHRASE.length;
               const mutated = s > 0.97 || (hot && s > 0.7);
-              ctx!.fillStyle = mutated ? "rgba(255,255,255,.32)" : "rgba(255,255,255,.11)";
+              ctx!.fillStyle = mutated ? (hot ? "rgba(237,28,36,.6)" : "rgba(255,255,255,.32)") : "rgba(255,255,255,.11)";
               ctx!.fillText(mutated ? g : PHRASE[k], x, y);
             }
             ctx!.globalAlpha = 1;
@@ -147,7 +153,7 @@ export default function FooterGlitch() {
               ctx!.fillStyle = "#fff";
               ctx!.fillText(g, x, y);
             } else if (s < p) {
-              ctx!.fillStyle = hot && s < p * 0.4 ? RED : s > 0.985 ? RED : `rgba(10,10,10,${0.22 + 0.4 * Math.exp(-gap / 2.5)})`;
+              ctx!.fillStyle = hot && s < p * 0.55 ? RED : s > 0.985 ? RED : `rgba(10,10,10,${0.22 + 0.4 * Math.exp(-gap / 2.5)})`;
               ctx!.fillText(g, x, y);
             }
           }
