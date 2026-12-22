@@ -16,6 +16,8 @@ export interface PostContributor extends PostAuthor {
 
 export interface ProjectMember extends PostAuthor {
   role: string;
+  photo?: string;  // Frappe file path, e.g. "/files/photo.jpg"
+  i?: string;      // initials
 }
 
 export interface ProjectPartner {
@@ -88,6 +90,7 @@ export interface Post {
   contributors?: PostContributor[];
   projects?: PostAuthor[];
   people?: PostPerson[];
+  dt?: string;      // publish date, YYYY-MM-DD
 }
 
 export interface Voice {

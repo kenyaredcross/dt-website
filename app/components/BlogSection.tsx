@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { CL, IC, type Post } from "../data/content";
 import { frappeFetch } from "../lib/frappe";
 import Arrow from "./Arrow";
+import { truncate } from "../lib/text";
 
 const FILTERS = [
   { label: "All", value: "all" },
@@ -111,7 +112,7 @@ export default function BlogSection() {
                 <div className="vsub">{p.k}</div>
               </div>
             </div>
-            <p className="sf"><b>{p.n}.</b> {p.d}</p>
+            <p className="sf"><b>{p.n}.</b> {truncate(p.d)}</p>
             <div className={`vimg ${p.c}`}>
               {p.img
                 ? <img src={`${process.env.NEXT_PUBLIC_FRAPPE_URL}${p.img}`} alt={p.n} style={{ width: "100%", height: "100%", objectFit: "cover" }} />

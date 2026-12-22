@@ -5,7 +5,8 @@ import { frappeFetch } from "../../lib/frappe";
 import { type Post } from "../../data/content";
 import BlogPostPageView from "../../components/BlogPostPage";
 import { notFound } from "next/navigation";
-import { buildMeta, SITE_URL } from "../../lib/seo";
+import { buildMeta } from "../../lib/seo";
+import { fileUrl } from "../../lib/files";
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -31,10 +32,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: `${post.n} | Kenya Red Cross`,
       description: post.d || undefined,
       path: `/blog/${slug}`,
-      image: post.img ? `${SITE_URL}${post.img}` : undefined,
+      image: post.img ? fileUrl(post.img) : undefined,
     }),
     openGraph: {
-      ...buildMeta({ title: post.n, description: post.d || undefined, path: `/blog/${slug}`, image: post.img ? `${SITE_URL}${post.img}` : undefined }).openGraph,
+      ...buildMeta({ title: post.n, description: post.d || undefined, path: `/blog/${slug}`, image: post.img ? fileUrl(post.img) : undefined }).openGraph,
       type: "article" as const,
     },
   };

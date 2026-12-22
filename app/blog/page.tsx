@@ -12,7 +12,8 @@ export const metadata = buildMeta({
   path: "/blog",
 });
 
-export default async function BlogPage() {
+export default async function BlogPage({ searchParams }: { searchParams: Promise<{ c?: string; q?: string }> }) {
+  const { c, q } = await searchParams;
   const [posts, voices] = await Promise.all([
     frappeFetch<Post[]>("krcs_dt_cms.dt_cms.api.get_posts").catch(() => [] as Post[]),
     frappeFetch<Voice[]>("krcs_dt_cms.dt_cms.api.get_voices").catch(() => [] as Voice[]),
@@ -20,7 +21,7 @@ export default async function BlogPage() {
   return (
     <>
       <Nav />
-      <BlogListPageView posts={posts} voices={voices} />
+      <BlogListPageView posts={posts} voices={voices} initialFilter={c} initialQuery={q} />
     </>
   );
 }

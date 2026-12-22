@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { CL, IC, type Post, type Voice } from "../data/content";
+import { truncate } from "../lib/text";
 
 const POST_TABS = [
   { label: "All", value: "all" },
@@ -10,13 +11,18 @@ const POST_TABS = [
 ] as const;
 
 type TopTab = "posts" | "voices";
-export default function BlogListPage({ posts, voices }: { posts: Post[]; voices: Voice[] }) {
+export default function BlogListPage({ posts, voices, initialFilter = "all", initialQuery = "" }: {
+  posts: Post[];
+  voices: Voice[];
+  initialFilter?: string;  // from ?c= (links from a post's sidebar)
+  initialQuery?: string;   // from ?q=
+}) {
   const [topTab, setTopTab] = useState<TopTab>("posts");
-  const [filter, setFilter] = useState("all");
-  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState(POST_TABS.some((t) => t.value === initialFilter) ? initialFilter : "all");
+  const [query, setQuery] = useState(initialQuery.trim().toLowerCase());
 
   const matched = posts.filter((p) => {
-    const text = (p.n + " " + p.d + " " + CL[p.c]).toLowerCase();
+    const text = (p.n + " " + p.d + " " + p.k + " " + CL[p.c]).toLowerCase();
     return (filter === "all" || p.c === filter) && (!query || text.includes(query));
   });
 
@@ -87,7 +93,7 @@ export default function BlogListPage({ posts, voices }: { posts: Post[]; voices:
                       </div>
                       <h3 className="vht">{lead.n}</h3>
                     </a>
-                    <p className="vdk">{lead.d}</p>
+                    <p className="vdk" title={lead.d}>{truncate(lead.d, 220)}</p>
                     {lead.author && (
                       <p className="vppl">
                         By <a href={`/team/${lead.author.s}`}>{lead.author.n}</a>
@@ -179,7 +185,7 @@ export default function BlogListPage({ posts, voices }: { posts: Post[]; voices:
                         <div className="vsub">{p.k}</div>
                       </div>
                     </div>
-                    <p className="sf"><b>{p.n}.</b> {p.d}</p>
+                    <p className="sf"><b>{p.n}.</b> {truncate(p.d)}</p>
                     <div className={`vimg ${p.c}`}>
                       {p.img
                         ? <img src={`${process.env.NEXT_PUBLIC_FRAPPE_URL}${p.img}`} alt={p.n} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
