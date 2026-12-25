@@ -1,16 +1,7 @@
-"use client";
-import { useEffect, useRef } from "react";
 import { type TeamMember } from "../data/content";
+import TeamGarland from "./TeamGarland";
 
 const BASE = process.env.NEXT_PUBLIC_FRAPPE_URL ?? "";
-
-// 7 fixed card slots matching the reference layout positions
-const CARDS = [
-  { w: 240, h: 300, l: "2%",   t: "10%", z: 2,  rot: -7,  depth: 12 },
-  { w: 240, h: 300, l: "26%",  t: "4%",  z: 3,  rot:  3,  depth: 14 },
-  { w: 240, h: 300, l: "54%",  t: "8%",  z: 4,  rot: -3,  depth: 10 },
-  { w: 240, h: 300, l: "78%",  t: "14%", z: 5,  rot:  4,  depth:  8 },
-];
 
 const TP_BG  = ["#fde2e0", "#ececec", "var(--red)", "#0a0a0a"];
 const TP_COL = ["#0a0a0a", "#0a0a0a", "#fff",       "#fff"];
@@ -35,145 +26,18 @@ function SocialIcon({ type }: { type: "linkedin" | "twitter" | "github" }) {
 }
 
 export default function TeamPageView({ team }: { team: TeamMember[] }) {
-  const heroRef   = useRef<HTMLElement>(null);
-  const cardsRef  = useRef<(HTMLDivElement | null)[]>([]);
-  const mxRef     = useRef(0);
-  const myRef     = useRef(0);
-  const txRef     = useRef(0);
-  const tyRef     = useRef(0);
-  const rafRef    = useRef<number>(0);
-
-  // Assign team members to card slots, cycling if fewer than 7
-  const cardMembers = CARDS.map((_, i) => team[i % Math.max(team.length, 1)] ?? null);
-
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero) return;
-
-    // Continuous float per card
-    cardsRef.current.forEach((card, i) => {
-      if (!card) return;
-      const rot = CARDS[i].rot;
-      let t = 0;
-      const speed = 3 + (i % 3) * 0.6;
-      const amp   = 6 + (i % 3) * 4;
-      const rotAmp = i % 2 === 0 ? 1.2 : -1.2;
-
-      function tick() {
-        t += 0.016 / speed;
-        const dy = Math.sin(t * Math.PI * 2) * amp;
-        const dr = Math.sin(t * Math.PI * 2) * rotAmp;
-        const baseRot = rot + dr;
-        if (!card) return;
-        card.style.setProperty("--dy", `${dy}px`);
-        card.style.setProperty("--dr", `${baseRot}deg`);
-        card.style.setProperty("--brot", `${rot}deg`);
-      }
-      const iv = setInterval(tick, 16);
-      return () => clearInterval(iv);
-    });
-
-    // Mouse parallax
-    function onMove(e: MouseEvent) {
-      if (!heroRef.current) return;
-      const r = heroRef.current.getBoundingClientRect();
-      mxRef.current = ((e.clientX - r.left) / r.width  - 0.5) * 2;
-      myRef.current = ((e.clientY - r.top)  / r.height - 0.5) * 2;
-    }
-    function onLeave() { mxRef.current = 0; myRef.current = 0; }
-
-    heroRef.current?.addEventListener("mousemove", onMove);
-    heroRef.current?.addEventListener("mouseleave", onLeave);
-
-    function parallax() {
-      txRef.current += (mxRef.current - txRef.current) * 0.05;
-      tyRef.current += (myRef.current - tyRef.current) * 0.05;
-      cardsRef.current.forEach((card, i) => {
-        if (!card) return;
-        const d = CARDS[i].depth;
-        card.style.setProperty("--px", `${txRef.current * d}px`);
-        card.style.setProperty("--py", `${tyRef.current * d * 0.6}px`);
-      });
-      rafRef.current = requestAnimationFrame(parallax);
-    }
-    rafRef.current = requestAnimationFrame(parallax);
-
-    return () => {
-      heroRef.current?.removeEventListener("mousemove", onMove);
-      heroRef.current?.removeEventListener("mouseleave", onLeave);
-      cancelAnimationFrame(rafRef.current);
-    };
-  }, [team]);
-
-  // 3D hover on cards
-  function onCardMove(e: React.MouseEvent<HTMLDivElement>, i: number) {
-    const card = cardsRef.current[i];
-    if (!card) return;
-    const r = card.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width  - 0.5;
-    const py = (e.clientY - r.top)  / r.height - 0.5;
-    card.style.setProperty("--rx", `${-py * 14}deg`);
-    card.style.setProperty("--ry", `${px  * 14}deg`);
-    card.style.setProperty("--sc", "1.1");
-  }
-  function onCardLeave(i: number) {
-    const card = cardsRef.current[i];
-    if (!card) return;
-    card.style.setProperty("--rx", "0deg");
-    card.style.setProperty("--ry", "0deg");
-    card.style.setProperty("--sc", "1");
-  }
-
   return (
     <div className="tp-page">
 
-      {/* ── HERO ─────────────────────────────────────────── */}
-      <section className="tp-hero" ref={heroRef}>
-        {/* floating cards */}
-        <div className="tp-cards-row" aria-hidden="true">
-          {CARDS.map((slot, i) => {
-            const m = cardMembers[i];
-            const hasPhoto = !!(m?.photo);
-            return (
-              <div
-                key={i}
-                ref={el => { cardsRef.current[i] = el; }}
-                className="tp-pcard"
-                style={{
-                  width:  slot.w,
-                  height: slot.h,
-                  left:   slot.l,
-                  top:    slot.t,
-                  zIndex: slot.z,
-                  "--rot": `${slot.rot}deg`,
-                } as React.CSSProperties}
-                onMouseMove={e => onCardMove(e, i)}
-                onMouseLeave={() => onCardLeave(i)}
-              >
-                {hasPhoto
-                  ? <img src={`${BASE}${m!.photo}`} alt={m!.n} />
-                  : (
-                    <div
-                      className="tp-pcard-ini"
-                      style={{ background: TP_BG[i % TP_BG.length], color: TP_COL[i % TP_COL.length] }}
-                    >
-                      {m?.i ?? "KR"}
-                    </div>
-                  )
-                }
-              </div>
-            );
-          })}
+      {/* ── HERO: team "washing line" ───────────────────── */}
+      <section className="tp-hero">
+        <div className="tg-head">
+          <h1 className="tg-title">The DT Team</h1>
+          <p className="tg-desc">
+            Technology is built by people. Meet the engineers, data experts and product leads behind Kenya Red Cross&apos;s digital transformation work.
+          </p>
         </div>
-
-        {/* giant bottom text */}
-        <div className="tp-listen-wrap">
-          <h2 className="tp-listen">The DT Team</h2>
-        </div>
-
-        <p className="tp-description">
-          Technology is built by people. Meet the engineers, data experts and product leads behind Kenya Red Cross&apos;s digital transformation work.
-        </p>
+        <TeamGarland team={team} />
       </section>
 
       {/* ── TEAM GRID ─────────────────────────────────────── */}

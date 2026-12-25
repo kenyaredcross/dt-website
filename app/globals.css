@@ -1719,127 +1719,54 @@ a.pc { color: inherit; }
 /* ── hero ── */
 .tp-hero {
   position: relative;
-  min-height: 70vh;
-  padding: 110px 48px 50px;
+  padding: 64px 0 24px;
   overflow: hidden;
   background: var(--bg);
 }
 
+/* team "washing line" (TeamGarland) */
+.tg-head { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 0 5vw; margin-bottom: 0; }
+.tg-title { margin: 0; font-size: clamp(56px, 11vw, 170px); font-weight: 900; line-height: .85; letter-spacing: -.06em; color: var(--ink); animation: fu .9s cubic-bezier(.2,.8,.2,1) .1s backwards; }
+.tg-desc { margin: 0; max-width: 100%; font-size: 15px; line-height: 1.55; color: var(--mute); animation: fu .9s cubic-bezier(.2,.8,.2,1) .3s backwards; }
+.tg {
+  position: relative; width: 100%; overflow: hidden;
+  cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+  animation: fu 1s cubic-bezier(.2,.8,.2,1) .2s backwards;
+}
+.tg.grabbing { cursor: grabbing; }
+@media (min-width: 1100px) { .tg-desc { white-space: nowrap; } }   /* one line where it fits */
+.tg-string { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.tg-string path { fill: none; stroke: rgba(10,10,10,.22); stroke-width: 1.5; }
+.tg-card {
+  position: absolute; left: 0; top: 0; width: var(--tg-cw); padding: 10px 10px 14px;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  background: #fff; border-radius: 14px; border: 1px solid rgba(10,10,10,.08);
+  box-shadow: 0 1px 2px rgba(10,10,10,.06), 0 18px 34px -20px rgba(10,10,10,.35);
+  transform-origin: 50% 0; will-change: transform; color: var(--ink); text-align: center;
+  -webkit-user-drag: none;
+}
+.tg-card:hover { box-shadow: 0 1px 2px rgba(10,10,10,.06), 0 26px 44px -22px rgba(10,10,10,.45); }
+.tg-card:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.tg-clip { position: absolute; top: -9px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 5px; background: #0a0a0a; box-shadow: 0 2px 4px rgba(0,0,0,.25); }
+.tg-clip::after { content: ""; position: absolute; top: 5px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #fff; }
+.tg-photo { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 4 / 5; margin-bottom: 9px; border-radius: 10px; overflow: hidden; background: #ececec; }
+.tg-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center top; pointer-events: none; }
+.tg-ini { font-size: 44px; font-weight: 800; letter-spacing: -.04em; }
+.tg-card b { font-size: 15px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
+.tg-card em { font-style: normal; font-size: 12px; color: var(--mute); line-height: 1.3; }
+@media (max-width: 640px) {
+  .tg-card { padding: 8px 8px 11px; border-radius: 12px; }
+  .tg-card b { font-size: 13px; }
+  .tg-card em { font-size: 11px; }
+  .tg-ini { font-size: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-title, .tg-desc, .tg { animation: none; }
+}
+
 @keyframes tp-fx { to { opacity: 1; transform: none; } }
-
-/* floating cards row */
-.tp-cards-row {
-  position: absolute;
-  inset: 22% -4% 32% -4%;
-  z-index: 3;
-  pointer-events: none;
-}
-.tp-cards-row > * { pointer-events: auto; }
-
-.tp-pcard {
-  position: absolute;
-  border-radius: 16px;
-  overflow: hidden;
-  background: #f1f1f1;
-  box-shadow:
-    0 28px 50px -16px rgba(0,0,0,.22),
-    0 12px 24px -8px  rgba(0,0,0,.12),
-    0  4px  8px -2px  rgba(0,0,0,.06),
-    inset 0  2px 0 rgba(255,255,255,.6),
-    inset 0 -3px 6px rgba(0,0,0,.08);
-  cursor: pointer;
-  will-change: transform;
-  transition: box-shadow 0.6s cubic-bezier(0.6,0,.2,1);
-  transform:
-    translate(var(--px,0px), calc(var(--dy,0px) + var(--py,0px)))
-    rotate(var(--dr, var(--rot,0deg)))
-    rotateX(var(--rx,0deg))
-    rotateY(var(--ry,0deg))
-    scale(var(--sc,1));
-  transform-style: preserve-3d;
-  perspective: 700px;
-  animation: tp-cardin 1.1s cubic-bezier(0.175, 0.885, 0.32, 1.275) backwards;
-}
-.tp-pcard:nth-child(1) { animation-delay: 0.55s; }
-.tp-pcard:nth-child(2) { animation-delay: 0.68s; }
-.tp-pcard:nth-child(3) { animation-delay: 0.81s; }
-.tp-pcard:nth-child(4) { animation-delay: 0.94s; }
-@keyframes tp-cardin {
-  from { opacity: 0; transform: translateY(-500px) scale(0.7) rotate(var(--rot,0deg)); }
-}
-
-.tp-pcard::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(155deg, rgba(255,255,255,.25) 0%, transparent 35%, transparent 65%, rgba(0,0,0,.1) 100%);
-  pointer-events: none;
-  border-radius: inherit;
-  z-index: 2;
-}
-.tp-pcard img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
-  display: block;
-}
-.tp-pcard-ini {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: clamp(28px, 5vw, 60px);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-}
-.tp-pcard:hover {
-  box-shadow:
-    0 44px 70px -20px rgba(0,0,0,.3),
-    0 22px 36px -10px rgba(0,0,0,.16),
-    0  6px 12px -3px  rgba(0,0,0,.08),
-    inset 0  2px 0 rgba(255,255,255,.7),
-    inset 0 -3px 6px rgba(0,0,0,.08);
-}
-
-/* giant bottom headline */
-.tp-listen-wrap {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 38%;
-  padding: 0 32px;
-  z-index: 2;
-}
-.tp-listen {
-  font-weight: 900;
-  font-size: clamp(80px, 18vw, 280px);
-  line-height: 0.85;
-  letter-spacing: -0.06em;
-  color: var(--ink);
-  white-space: nowrap;
-  margin: 0;
-  user-select: none;
-  opacity: 0;
-  transform: translateY(60px);
-  animation: tp-listen-in 0.9s cubic-bezier(0.2,0.8,0.2,1) 1.0s forwards;
-}
-@keyframes tp-listen-in { to { opacity: 1; transform: none; } }
-
-.tp-description {
-  position: absolute;
-  bottom: 40px;
-  left: 48px;
-  max-width: 380px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--mute);
-  font-weight: 400;
-  z-index: 4;
-  opacity: 0;
-  animation: tp-fx 0.8s cubic-bezier(0.2,0.8,0.2,1) 1.6s forwards;
-}
 
 /* ── team members section ── */
 .tp-members {
@@ -2995,18 +2922,10 @@ a.pc { color: inherit; }
 }
 @media (max-width: 800px) {
   .tp-hero { padding: 90px 18px 30px; min-height: 720px; }
-  .tp-topleft { font-size: 9vw; }
-  .tp-topright { right: 4%; top: 110px; font-size: 10px; }
-  .tp-listen { font-size: 24vw; }
-  .tp-listen-wrap { bottom: 28%; padding: 0 16px; }
-  .tp-description { left: 18px; bottom: 24px; font-size: 12px; max-width: 80%; }
   .tp-members { padding: 80px 18px 50px; }
   .tp-ep-grid { grid-template-columns: 1fr; gap: 16px; }
   .tp-cta-wrap { padding: 30px 18px 70px; }
   .tp-cta-inner { padding: 60px 24px; border-radius: 26px; }
-}
-@media (max-width: 500px) {
-  .tp-cards-row { inset: 18% -4% 40% -4%; }
 }
 
 /* ─── Footer ─────────────────────────────────────────────────── */
